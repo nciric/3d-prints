@@ -15,13 +15,13 @@ A **100% support-free**, 3D-printable bread bell designed for **230 mm × 130–
 - **Adjustable twist-vent + stainless-bolt captive knob:**
   - Twists smoothly over a hard-stopped **30° arc** between **OPEN** (dot mark, ~12.7 cm² vent area for crisp crust) and **CLOSED** (dash mark, ≥6° solid overlap per slot for softer crumb).
   - Reinforced with a standard **stainless steel M6 × 30 mm socket-head cap screw + M6 hex nut** (lead-free, zero soldering iron, zero Z-layer pull-out weakness — puts the entire knob/dial/retainer stack in pure compression).
-  - The retainer's extended hex drive keys **both** the shutter dial **and** the knob together (matching 60° symmetry), so twisting the vent never loosens the screw.
+  - The retainer's extended hex drive keys **both** the shutter dial **and** the knob together, and an interlocking **24-tooth radial Hirth face-gear coupling** between the top of `03_vent_dial` and the underside of `05_bell_knob` eliminates rotational backlash when clamped — so daily twisting never walks the M6 screw loose.
   - A **0.30 mm** axial shoulder clearance on the retainer collar prevents binding even when the M6 screw is tightened down, and it unscrews in seconds for hand-washing.
 - **100% support-free across all parts:** Every overhang is ≤ 45°, and both internal hex pockets use a 2-layer orthogonal bridge transition (zero mid-air circles, zero cleanup).
 
-| Airflow Base Tray | Upside-Down Bell Dome (Print Orientation) | Plate 3: Vent & Knob Hardware |
-| :---: | :---: | :---: |
-| ![Airflow Base Tray](renders/base_tray.png) | ![Upside-Down Bell Dome](renders/bell_dome_print.png) | ![Hardware Plate](renders/hardware_plate.png) |
+| Airflow Base Tray | Upside-Down Bell Dome (Print Orientation) | Plate 3: Vent & Knob Hardware | Knob Underside (24-Tooth Hirth Lock) |
+| :---: | :---: | :---: | :---: |
+| ![Airflow Base Tray](renders/base_tray.png) | ![Upside-Down Bell Dome](renders/bell_dome_print.png) | ![Hardware Plate](renders/hardware_plate.png) | ![Hirth Coupling Underside](renders/hirth_knob_underside.png) |
 
 ## Hardware Needed
 
@@ -36,9 +36,9 @@ A **100% support-free**, 3D-printable bread bell designed for **230 mm × 130–
 | `bread_bell.scad` | Parametric source | — | Open in OpenSCAD Customizer to tweak height, diameter, handles, or M5/M6 screw size |
 | `3mf/01_base_tray.3mf` | 252.0 × 252.0 × 16.5 | Flat bottom on bed | 45°-slanted easy-clean airflow ribs (16 moat exits), coved crumb moat, 45° lift under-bevel |
 | `3mf/02_bell_dome.3mf` | 252.0 × 252.0 × 191.1 | **Upside-down** (crown on bed) | Pre-oriented with 45°-diagonal handles clear of front-left cutter zone |
-| `3mf/03_vent_dial.3mf` | 94.2 × 91.3 × 3.2 | Flat bottom on bed | 6-slot shutter disc with knurled rim & OPEN/CLOSED pointer |
+| `3mf/03_vent_dial.3mf` | 94.2 × 91.3 × 4.7 | Flat bottom on bed | 6-slot shutter disc with knurled rim, pointer & 24-tooth Hirth lock ring |
 | `3mf/04_vent_retainer.3mf` | 43.0 × 43.0 × 16.5 | Flat flange on bed | Flush M6 hex nut pocket, journal collar, stop pin, extended hex drive |
-| `3mf/05_bell_knob.3mf` | 47.9 × 47.9 × 27.7 | Flat base on bed | Fluted knob with hex-key bottom recess & recessed top M6 counterbore |
+| `3mf/05_bell_knob.3mf` | 47.9 × 47.9 × 27.7 | Flat base on bed | Fluted knob with hex recess, matching 24-tooth Hirth grooves & top M6 counterbore |
 | `3mf/06_hardware_plate.3mf` | 150 × 103 × 27.7 | Flat on bed | Combined Plate 3 (`03_vent_dial` + `04_vent_retainer` + `05_bell_knob`) |
 | `scripts/export_3mf.ps1` | Build script | — | Regenerates all `.3mf` files from `bread_bell.scad` via OpenSCAD CLI |
 

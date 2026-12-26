@@ -21,7 +21,7 @@ foreach ($item in $Parts) {
     $outFile = Join-Path $OutDir ($item.Name + ".3mf")
     $tmpScad = Join-Path ([System.IO.Path]::GetTempPath()) ("bread_bell_" + $item.Name + ".scad")
     $scadPath = (Join-Path $RepoRoot "bread_bell.scad") -replace '\\', '/'
-    Set-Content -Path $tmpScad -Value "include <$scadPath>`npart = `"$($item.Part)`";`n" -Encoding UTF8
+    Set-Content -Path $tmpScad -Value "include <$scadPath>`npart = `"$($item.Part)`";`n" -Encoding Ascii
     Write-Host "Exporting $outFile ..."
     & $OpenSCAD -o $outFile $tmpScad
     Remove-Item -Force $tmpScad

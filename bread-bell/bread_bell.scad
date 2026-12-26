@@ -78,7 +78,13 @@ dial_diameter = 90.0;
 dial_thickness = 3.2;
 // Hex drive across-flats (keys retainer, dial, and knob together with exact 60 deg symmetry)
 hex_af = 16.0;
-hex_clearance = 0.25;
+hex_clearance = 0.20;
+// Interlocking radial Hirth face-gear teeth between vent_dial and bell_knob (anti-rotation lock!)
+// Count must be a multiple of 6 to match hex & 6-slot symmetry (24 = 4 x 6 -> 15 deg pitch)
+hirth_teeth_count = 24;
+hirth_r_in = 11.2;
+hirth_r_out = 17.6;
+hirth_tooth_h = 1.5;
 // Stop-pin orbit radius and pin diameter
 stop_orbit_r = 16.0;
 stop_pin_d = 3.2;
@@ -153,6 +159,9 @@ assert(R_in > spigot_r_out, "bell_spigot_clearance must keep spigot inside bell 
 assert(vent_r_in > retainer_flange_r, "Retainer backing flange must clear inner edge of vent slots");
 assert(vent_slot_deg <= (360 / vent_count) / 2 - 4, "vent_slot_deg too wide for reliable closed overlap");
 assert(eff_handle_bottom_z > seat_z + 28.0, "interior_height too short for side handles above reveal grooves");
+assert(hirth_teeth_count % vent_count == 0, "hirth_teeth_count must be a multiple of vent_count (6) for hex symmetry");
+assert(hirth_r_in > (hex_af + 2 * hex_clearance) / (2 * cos(30)) + 1.0, "Hirth ring must clear hex bore");
+assert(hirth_r_out < knob_base_d / 2 - 0.8, "Hirth ring must stay inside knob base rim");
 
 // ============================================================================
 // Main Dispatcher
@@ -528,6 +537,18 @@ module vent_dial() {
                 translate([r_dial + 2.6, 0, 0])
                     cylinder(r1 = 0.9, r2 = 0.6, h = dial_thickness - 0.4, $fn = 16);
             }
+
+            // 24-tooth male radial Hirth face-gear ring (locks knob to dial with zero slip!)
+            translate([0, 0, dial_thickness])
+                hirth_face_ring(
+                    count = hirth_teeth_count,
+                    r_in = hirth_r_in,
+                    r_out = hirth_r_out,
+                    h = hirth_tooth_h,
+                    base_frac = 0.82,
+                    top_frac = 0.11,
+                    z_overlap = 0.15
+                );
         }
 
         // 6 matching sector vent slots
@@ -652,6 +673,18 @@ module bell_knob() {
         translate([0, 0, -0.05])
             hex_prism(af = knob_hex_af, h = knob_hex_recess + 0.05);
 
+        // Matching 24-tooth female radial Hirth face-gear grooves (support-free 45 deg V-grooves!)
+        // +0.35 mm extra depth and slightly wider flank angle guarantee flank-only clamping with zero binding
+        hirth_face_ring(
+            count = hirth_teeth_count,
+            r_in = hirth_r_in - 0.30,
+            r_out = hirth_r_out + 0.30,
+            h = hirth_tooth_h + 0.35,
+            base_frac = 0.90,
+            top_frac = 0.05,
+            z_overlap = 0.15
+        );
+
         // Support-free 2-layer orthogonal bridge transition from hex recess into M6/M5 bore
         sequential_bridge_cutout(
             z_base = knob_hex_recess,
@@ -744,4 +777,41 @@ module arc_slot(r_mid, slot_w, a_start, a_end, h) {
 module hex_prism(af, h) {
     r_circ = af / (2 * cos(30));
     cylinder(r = r_circ, h = h, $fn = 6);
+}
+
+// Radial Hirth face-gear tooth ring (strictly convex 8-vertex wedges -> 100% manifold & support-free)
+// Every tooth converges radially toward the rotation axis so tightening the M6 screw locks out rotation.
+module hirth_face_ring(count, r_in, r_out, h, base_frac = 0.82, top_frac = 0.11, z_overlap = 0.15) {
+    pitch_deg = 360 / count;
+    a_base = (pitch_deg * base_frac) / 2;
+    a_top = (pitch_deg * top_frac) / 2;
+
+    for (k = [0:count - 1]) {
+        rotate([0, 0, k * pitch_deg]) {
+            // Convex trapezoidal radial wedge from z = -z_overlap to z = h
+            polyhedron(
+                points = [
+                    // Bottom face (z = -z_overlap)
+                    [r_in  * cos(-a_base), r_in  * sin(-a_base), -z_overlap], // 0
+                    [r_out * cos(-a_base), r_out * sin(-a_base), -z_overlap], // 1
+                    [r_out * cos( a_base), r_out * sin( a_base), -z_overlap], // 2
+                    [r_in  * cos( a_base), r_in  * sin( a_base), -z_overlap], // 3
+                    // Top crest face (z = h)
+                    [r_in  * cos(-a_top),  r_in  * sin(-a_top),  h],          // 4
+                    [r_out * cos(-a_top),  r_out * sin(-a_top),  h],          // 5
+                    [r_out * cos( a_top),  r_out * sin( a_top),  h],          // 6
+                    [r_in  * cos( a_top),  r_in  * sin( a_top),  h]           // 7
+                ],
+                faces = [
+                    [0, 1, 2], [0, 2, 3], // Bottom (normal -Z)
+                    [7, 6, 5], [7, 5, 4], // Top    (normal +Z)
+                    [0, 4, 5], [0, 5, 1], // -Y flank (triangulated -> strictly planar)
+                    [2, 6, 7], [2, 7, 3], // +Y flank (triangulated -> strictly planar)
+                    [1, 5, 6], [1, 6, 2], // Outer radial end (+X)
+                    [3, 7, 4], [3, 4, 0]  // Inner radial end (-X)
+                ],
+                convexity = 2
+            );
+        }
+    }
 }
