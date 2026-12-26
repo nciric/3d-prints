@@ -288,41 +288,62 @@ module base_tray() {
                 [spigot_r_out, spigot_top_z - 1.5], // Centering spigot outer wall
                 [spigot_r_out - 1.5, spigot_top_z], // 45 deg self-centering lead-in chamfer
                 [spigot_r_in, spigot_top_z],        // Spigot crest
-                [spigot_r_in - 3.0, base_floor_t],  // Smooth angled wall into crumb moat
+                [spigot_r_in - 1.8, base_floor_t + 3.5], // Tapered upper inner wall
+                [spigot_r_in - 5.3, base_floor_t],  // Smooth 45 deg easy-wipe crumb moat cove
                 [0, base_floor_t]                   // Crumb trough floor
             ]);
         }
 
-        // Raised central airflow island (smooth, chamfered top)
+        // Raised central airflow island (45 deg slanted walls for effortless wipe-down)
         translate([0, 0, base_floor_t - 0.01])
-            cylinder(r1 = 11.5, r2 = 9.5, h = rib_height + 0.01);
+            cylinder(r1 = 12.5, r2 = 9.0, h = rib_height + 0.01);
 
-        // High-airflow concentric anti-soggy-crust ribs broken by 12 radial channels
-        // Parametric ring radii scale cleanly if outer_diameter is changed in Customizer
+        // High-airflow concentric anti-soggy-crust ribs with 45 deg easy-clean slanted walls
+        // Broken by 8 full-length + 8 outer radial 45 deg V-flared channels (16 exits to moat!)
         r_rib_max = spigot_r_in - 16.0; // ~103.5 mm at 252 mm OD -> rings at 24, 43, 62, 81, 100 mm
         difference() {
             union() {
                 for (r_rib = [24 : 19 : r_rib_max]) {
                     rotate_extrude(convexity = 4) {
                         polygon([
-                            [r_rib - 2.1, base_floor_t - 0.01],
-                            [r_rib + 2.1, base_floor_t - 0.01],
-                            [r_rib + 1.5, rib_top_z - 0.8],
-                            [r_rib + 0.7, rib_top_z],
+                            [r_rib - 4.0, base_floor_t - 0.01], // 45 deg easy-wipe lower flare
+                            [r_rib + 4.0, base_floor_t - 0.01],
+                            [r_rib + 1.4, rib_top_z - 0.7],
+                            [r_rib + 0.7, rib_top_z],           // Smooth 1.4 mm rounded crest
                             [r_rib - 0.7, rib_top_z],
-                            [r_rib - 1.5, rib_top_z - 0.8]
+                            [r_rib - 1.4, rib_top_z - 0.7]
                         ]);
                     }
                 }
             }
-            // 12 wide radial airflow & crumb channels (30 deg pitch) radiating to perimeter moat
-            for (k = [0:11]) {
-                rotate([0, 0, k * 30])
-                    translate([14, -3.0, base_floor_t - 0.2])
-                        cube([r_rib_max - 8, 6.0, rib_height + 1.2]);
+            // 8 primary radial 45 deg V-flared airflow channels (center to perimeter moat)
+            for (k = [0:7]) {
+                rotate([0, 0, k * 45])
+                    slanted_radial_channel(r_start = 15.0, r_end = r_rib_max + 8.0, w_bot = 4.0, h = rib_height);
+            }
+            // 8 secondary outer radial 45 deg V-flared channels (staggered 22.5 deg -> 16 moat exits!)
+            for (k = [0:7]) {
+                rotate([0, 0, k * 45 + 22.5])
+                    slanted_radial_channel(r_start = 52.0, r_end = r_rib_max + 8.0, w_bot = 4.0, h = rib_height);
             }
         }
     }
+}
+
+// 45-degree V-flared radial channel cutter (eliminates 90 deg crumb-trapping corners!)
+module slanted_radial_channel(r_start, r_end, w_bot, h) {
+    len_x = r_end - r_start;
+    extra = 0.8;
+    // Extrude trapezoidal cross-section along +X from r_start to r_end
+    translate([r_start, 0, base_floor_t])
+        rotate([90, 0, 90])
+            linear_extrude(height = len_x)
+                polygon([
+                    [-(w_bot / 2), -0.2],
+                    [ (w_bot / 2), -0.2],
+                    [ (w_bot / 2 + h + extra), h + extra],
+                    [-(w_bot / 2 + h + extra), h + extra]
+                ]);
 }
 
 // ============================================================================

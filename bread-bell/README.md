@@ -11,7 +11,7 @@ A **100% support-free**, 3D-printable bread bell designed for **230 mm × 130–
 - **Single-piece 256 × 256 mm fit — even with side handles:** Both the bell (including its two Dutch-oven side handles!) and base fit inside an exact **252.0 × 252.0 mm** square footprint. The two side handles align along the **back-left / front-right 45° diagonal**, staying 100% clear of the Bambu front-left filament-cutter exclusion zone.
 - **Tall boule interior:** **246 mm** inner bell diameter (**239 mm** inside the 6.5 mm self-centering spigot) and **190 mm** clear interior height above the airflow ribs (183 mm under the central retainer flange) — clears tall white boules and dramatic sourdough ears effortlessly.
 - **Support-free Dutch-oven side handles:** Two 20 mm-deep × 50 mm-wide curved side handles positioned near the bell's vertical balance point. Because `02_bell_dome.3mf` prints **upside-down**, the handles' 45° top shoulders grow outward at an exact 45° overhang (**zero supports**), while the flat finger-pocket undersides and 3 mm hooked grip lips print facing **up**!
-- **Anti-soggy-crust airflow base:** **3.5 mm** tall rounded concentric ribs broken by **12 radial airflow channels** (>75% open underside area) draining into a perimeter crumb moat so moisture circulates away from the bottom crust while crumbs stay off the counter.
+- **Easy-clean anti-soggy-crust airflow base:** **3.5 mm** tall **45°-slanted** concentric ribs intersected by **8 primary + 8 staggered outer 45° V-flared radial channels** (16 exits into a 45°-coved perimeter crumb moat). Eliminates 90° flour/crumb-trapping corners so a sponge or cloth wipes the tray clean in seconds while keeping wide airflow beneath the bottom crust.
 - **Adjustable twist-vent + stainless-bolt captive knob:**
   - Twists smoothly over a hard-stopped **30° arc** between **OPEN** (dot mark, ~12.7 cm² vent area for crisp crust) and **CLOSED** (dash mark, ≥6° solid overlap per slot for softer crumb).
   - Reinforced with a standard **stainless steel M6 × 30 mm socket-head cap screw + M6 hex nut** (lead-free, zero soldering iron, zero Z-layer pull-out weakness — puts the entire knob/dial/retainer stack in pure compression).
@@ -34,7 +34,7 @@ A **100% support-free**, 3D-printable bread bell designed for **230 mm × 130–
 | File | Print Size (mm) | Orientation | Notes |
 | --- | --- | --- | --- |
 | `bread_bell.scad` | Parametric source | — | Open in OpenSCAD Customizer to tweak height, diameter, handles, or M5/M6 screw size |
-| `3mf/01_base_tray.3mf` | 252.0 × 252.0 × 16.5 | Flat bottom on bed | 12-channel airflow ribs, crumb moat, 45° lift under-bevel |
+| `3mf/01_base_tray.3mf` | 252.0 × 252.0 × 16.5 | Flat bottom on bed | 45°-slanted easy-clean airflow ribs (16 moat exits), coved crumb moat, 45° lift under-bevel |
 | `3mf/02_bell_dome.3mf` | 252.0 × 252.0 × 191.1 | **Upside-down** (crown on bed) | Pre-oriented with 45°-diagonal handles clear of front-left cutter zone |
 | `3mf/03_vent_dial.3mf` | 94.2 × 91.3 × 3.2 | Flat bottom on bed | 6-slot shutter disc with knurled rim & OPEN/CLOSED pointer |
 | `3mf/04_vent_retainer.3mf` | 43.0 × 43.0 × 16.5 | Flat flange on bed | Flush M6 hex nut pocket, journal collar, stop pin, extended hex drive |
