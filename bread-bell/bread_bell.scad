@@ -82,9 +82,10 @@ hex_clearance = 0.20;
 // Interlocking radial Hirth face-gear teeth between vent_dial and bell_knob (anti-rotation lock!)
 // Count must be a multiple of 6 to match hex & 6-slot symmetry (24 = 4 x 6 -> 15 deg pitch)
 hirth_teeth_count = 24;
-hirth_r_in = 11.2;
-hirth_r_out = 17.6;
 hirth_tooth_h = 1.5;
+// Radial margins from the hex bore corners and from the outer knob base rim
+hirth_inner_margin = 1.7;
+hirth_outer_margin = 1.4;
 // Stop-pin orbit radius and pin diameter
 stop_orbit_r = 16.0;
 stop_pin_d = 3.2;
@@ -132,6 +133,11 @@ knob_hex_engage = 2.4;
 knob_hex_recess = knob_hex_engage + 0.4; // 2.8 mm recess so knob clamps solidly onto dial
 hex_total_h = dial_thickness + knob_hex_engage; // 5.6 mm
 
+// Derived Hirth face-gear radii (automatically track hex_af, hex_clearance, and knob_base_d)
+hex_bore_r_circ = (hex_af + 2 * hex_clearance) / (2 * cos(30)); // ~9.47 mm at hex_af=16
+hirth_r_in = hex_bore_r_circ + hirth_inner_margin;              // ~11.17 mm
+hirth_r_out = (knob_base_d / 2) - hirth_outer_margin;           // 17.60 mm
+
 // Local Z milestones (measured from flat bottom of vent_retainer = 0)
 ret_collar_top_local = retainer_flange_t + collar_h;       // 10.9 mm (dial bottom)
 ret_dial_top_local = ret_collar_top_local + dial_thickness;// 14.1 mm (knob bottom)
@@ -160,8 +166,8 @@ assert(vent_r_in > retainer_flange_r, "Retainer backing flange must clear inner 
 assert(vent_slot_deg <= (360 / vent_count) / 2 - 4, "vent_slot_deg too wide for reliable closed overlap");
 assert(eff_handle_bottom_z > seat_z + 28.0, "interior_height too short for side handles above reveal grooves");
 assert(hirth_teeth_count % vent_count == 0, "hirth_teeth_count must be a multiple of vent_count (6) for hex symmetry");
-assert(hirth_r_in > (hex_af + 2 * hex_clearance) / (2 * cos(30)) + 1.0, "Hirth ring must clear hex bore");
-assert(hirth_r_out < knob_base_d / 2 - 0.8, "Hirth ring must stay inside knob base rim");
+assert(hirth_inner_margin >= 1.0 && hirth_outer_margin >= 0.8, "Hirth margins too thin for solid walls");
+assert(hirth_r_out - hirth_r_in >= 3.0, "knob_base_d too small for Hirth coupling ring around hex bore");
 
 // ============================================================================
 // Main Dispatcher
