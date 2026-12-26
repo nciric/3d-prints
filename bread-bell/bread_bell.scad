@@ -1,7 +1,7 @@
 // ============================================================================
 // Parametric Round Artisan Bread Bell (Cloche) with Adjustable Twist Vent
-// Designed for 230 mm x 130-180 mm round boules on a 256 x 256 mm 3D printer
-// 100% support-free, M6x30 stainless screw + captured hex nut, side handles
+// Default interior: 246 mm ID x 190 mm height (183 mm under central retainer); fits 256 x 256 mm printers
+// 100% support-free, M6x30 stainless screw + captured hex nut + 24-tooth Hirth lock, side handles
 // ============================================================================
 
 /* [View / Export Mode] */

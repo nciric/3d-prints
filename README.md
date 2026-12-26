@@ -6,7 +6,7 @@ Personal collection of parametric 3D-printable designs (OpenSCAD source, print-r
 
 | Project | Preview | Summary |
 | --- | :---: | --- |
-| [**bread-bell**](bread-bell/) | <img src="bread-bell/renders/assembly.png" alt="Artisan Round Bread Bell" width="220"> | 100% support-free round artisan bread bell (cloche) for 230 × 130–180 mm boules with 45°-slanted easy-clean airflow base, adjustable twist vent, M6×30 stainless knob screw, and 45°-diagonal Dutch-oven side handles. |
+| [**bread-bell**](bread-bell/) | <img src="bread-bell/renders/assembly.png" alt="Artisan Round Bread Bell" width="220"> | 100% support-free round artisan bread bell (246 mm ID × 190 mm interior height) with 45°-slanted easy-clean airflow base, adjustable twist vent, M6×30 stainless knob screw + 24-tooth Hirth lock, and 45°-diagonal Dutch-oven side handles. |
 
 ## Conventions
 

@@ -1,6 +1,6 @@
 # Parametric Round Artisan Bread Bell (Cloche)
 
-A **100% support-free**, 3D-printable bread bell designed for **230 mm × 130–180 mm round boules** (including tall, high-spring white loaves) on a **256 × 256 mm** printer (Bambu Lab X1C / P1S / A1 and similar).
+A **100% support-free**, 3D-printable bread bell with a **246 mm ID × 190 mm interior height** (183 mm clear under the central retainer flange), sized for ~230 mm round boules including tall, high-spring white loaves on a **256 × 256 mm** printer (Bambu Lab X1C / P1S / A1 and similar).
 
 | Assembled View | Quarter-Section Cutaway | Exploded View |
 | :---: | :---: | :---: |
