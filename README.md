@@ -1,0 +1,14 @@
+# 3D Prints
+
+Personal collection of parametric 3D-printable designs (OpenSCAD source, print-ready `.3mf` plates, and renders), primarily targeting a **256 × 256 × 256 mm** build volume.
+
+## Projects
+
+| Project | Preview | Summary |
+| --- | :---: | --- |
+| [**bread-bell**](bread-bell/) | <img src="bread-bell/renders/assembly.png" alt="Artisan Round Bread Bell" width="220"> | 100% support-free round artisan bread bell (cloche) for 230 × 130–180 mm boules with 12-channel airflow base, adjustable twist vent, M6×30 stainless knob screw, and 45°-diagonal Dutch-oven side handles. |
+
+## Conventions
+
+- **Print format:** `.3mf` files are tracked in each project's `3mf/` folder (`.stl` files are excluded via `.gitignore`).
+- **Source:** Parametric `.scad` files live in each project directory along with a project-specific `README.md` covering dimensions, hardware, print settings, and assembly.

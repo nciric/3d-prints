@@ -1,0 +1,12 @@
+# Exclude STL / OFF meshes and temporary verification artifacts (prefer 3MF)
+*.stl
+*.STL
+*.off
+stl/
+tmp_verify/
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+*.backup
+*.bak
