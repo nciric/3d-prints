@@ -10,5 +10,5 @@ Personal collection of parametric 3D-printable designs (OpenSCAD source, print-r
 
 ## Conventions
 
-- **Print format:** `.3mf` files are tracked in each project's `3mf/` folder (`.stl` files are excluded via `.gitignore`).
-- **Source:** Parametric `.scad` files live in each project directory along with a project-specific `README.md` covering dimensions, hardware, print settings, and assembly.
+- **Print format:** Ready-to-slice `.3mf` files are tracked in each project's `3mf/` folder (`.stl` files are excluded via `.gitignore`).
+- **Source & Dependencies:** Parametric `.scad` files use **[BOSL2](https://github.com/BelfrySCAD/BOSL2)** (`include <BOSL2/std.scad>`). To edit or regenerate `.3mf` files in OpenSCAD, clone BOSL2 into your OpenSCAD `libraries/BOSL2` folder (see each project's `README.md` for OS paths and build commands).

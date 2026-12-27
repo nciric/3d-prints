@@ -23,6 +23,22 @@ A **100% support-free**, 3D-printable bread bell with a **246 mm ID × 190 mm in
 | :---: | :---: | :---: | :---: |
 | ![Airflow Base Tray](renders/base_tray.png) | ![Upside-Down Bell Dome](renders/bell_dome_print.png) | ![Hardware Plate](renders/hardware_plate.png) | ![Hirth Coupling Underside](renders/hirth_knob_underside.png) |
 
+## Dependencies (for Editing / Regenerating from `.scad`)
+
+Pre-exported print-ready `.3mf` files in `3mf/` require **no dependencies** — slice and print directly.
+
+To open or customize `bread_bell.scad` in OpenSCAD (or run `scripts/export_3mf.ps1`), install **[BOSL2](https://github.com/BelfrySCAD/BOSL2)** into your OpenSCAD libraries directory:
+
+- **Windows:** `Documents\OpenSCAD\libraries\BOSL2`
+- **macOS:** `~/Documents/OpenSCAD/libraries/BOSL2`
+- **Linux:** `~/.local/share/OpenSCAD/libraries/BOSL2`
+
+Quick install (Windows PowerShell):
+
+```powershell
+git clone --depth 1 https://github.com/BelfrySCAD/BOSL2.git "$HOME\Documents\OpenSCAD\libraries\BOSL2"
+```
+
 ## Hardware Needed
 
 - **1× M6 × 30 mm stainless steel socket-head cap screw** (ISO 4762 / DIN 912, 304 or 316 stainless)
