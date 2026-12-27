@@ -39,8 +39,8 @@ A **100% support-free**, 3D-printable bread bell with a **246 mm ID × 190 mm in
 | `3mf/03_vent_dial.3mf` | 94.2 × 91.3 × 4.7 | Flat bottom on bed | 6-slot shutter disc with knurled rim, pointer & 24-tooth Hirth lock ring |
 | `3mf/04_vent_retainer.3mf` | 43.0 × 43.0 × 16.5 | Flat flange on bed | Flush M6 hex nut pocket, journal collar, stop pin, extended hex drive |
 | `3mf/05_bell_knob.3mf` | 47.9 × 47.9 × 27.7 | Flat base on bed | Fluted knob with hex recess, matching 24-tooth Hirth grooves & top M6 counterbore |
-| `3mf/06_hardware_plate.3mf` | 150 × 103 × 27.7 | Flat on bed | Combined Plate 3 (`03_vent_dial` + `04_vent_retainer` + `05_bell_knob`) |
-| `scripts/export_3mf.ps1` | Build script | — | Regenerates all `.3mf` files from `bread_bell.scad` via OpenSCAD CLI |
+| `3mf/06_hardware_plate.3mf` | 147.6 × 127.6 × 27.7 | Flat on bed | Combined Plate 3 (`03_vent_dial` + `04_vent_retainer` + `05_bell_knob`) |
+| `scripts/export_3mf.ps1` | Build script | — | Regenerates all `.3mf` files via OpenSCAD CLI (`powershell -ExecutionPolicy Bypass -File scripts/export_3mf.ps1`) |
 
 ## Recommended Print Settings
 
@@ -60,6 +60,6 @@ A **100% support-free**, 3D-printable bread bell with a **246 mm ID × 190 mm in
 1. Press the **M6 stainless hex nut** into the flush hex pocket on the underside of `04_vent_retainer`.
 2. Insert `04_vent_retainer` up through the inside ceiling of `02_bell_dome` so the stop pin drops into the 30° arcuate slot.
 3. Drop `03_vent_dial` onto the hex boss on top of the bell (any of the 6 hex positions aligns identically, with the pointer tab pointing to the OPEN dot at 0° and the CLOSED dash at 30°).
-4. Seat `05_bell_knob` over the top of the hex boss so it keys cleanly into the knob's bottom hex recess.
+4. Seat `05_bell_knob` over the top of the hex boss so **both** the bottom hex recess **and** the 24-tooth radial Hirth face-gear teeth interlock cleanly with `03_vent_dial`.
 5. Drop the **M6 × 30 mm stainless screw** into the top of `05_bell_knob` and tighten firmly with a 5 mm hex key. The vent dial will still twist smoothly across its 30° arc thanks to the retainer collar's 0.30 mm axial clearance.
 6. **Care:** Unscrew to hand-wash with warm soapy water (avoid hot dishwashers for PLA).

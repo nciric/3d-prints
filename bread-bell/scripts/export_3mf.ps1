@@ -24,7 +24,11 @@ foreach ($item in $Parts) {
     Set-Content -Path $tmpScad -Value "include <$scadPath>`npart = `"$($item.Part)`";`n" -Encoding Ascii
     Write-Host "Exporting $outFile ..."
     & $OpenSCAD -o $outFile $tmpScad
+    $code = $LASTEXITCODE
     Remove-Item -Force $tmpScad
+    if ($code -ne 0) {
+        throw "OpenSCAD failed exporting $outFile (exit code $code)"
+    }
 }
 
 Write-Host "Done. All 3MF files written to $OutDir"

@@ -9,7 +9,7 @@
 part = "assembly"; // ["assembly", "exploded", "section", "bell_dome", "base_tray", "vent_dial", "vent_retainer", "bell_knob", "hardware_plate"]
 // Vent opening percentage in assembly/section preview (0 = closed, 100 = open)
 vent_open_pct = 100; // [0:5:100]
-// Show translucent 230 x 175 mm ghost boule in assembly/section preview
+// Show translucent ghost boule (scaled to interior) in assembly preview
 show_ghost_bread = false;
 
 /* [Bread & Printer Envelope (mm)] */
@@ -124,7 +124,8 @@ nut_pocket_h = is_m6 ? 5.4 : 4.4;       // ISO nut thickness 5.0 mm (M6) / 4.0 m
 
 // Retainer, dial & knob Z-stack (local retainer z = 0 is flat bottom of inner flange)
 retainer_flange_t = is_m6 ? 7.0 : 6.0;  // Houses flush hex nut + solid bearing land
-retainer_flange_r = 21.5;               // Covers stop slot (r<=17.9) and clears vent slots (r>=23.5)
+stop_slot_r_out = stop_orbit_r + (stop_pin_d / 2 + stop_slot_clearance); // 17.9 mm
+retainer_flange_r = min(vent_r_in - 2.0, stop_slot_r_out + 3.6); // 21.5 mm; covers stop slot & clears vents
 collar_d = crown_bore_d - 2 * journal_clearance; // 23.2 mm
 collar_h = crown_thickness + axial_clearance;    // 3.9 mm
 
@@ -162,12 +163,14 @@ vent_angle = (1 - vent_open_pct / 100) * vent_travel_deg;
 
 // Parametric sanity guards
 assert(R_in > spigot_r_out, "bell_spigot_clearance must keep spigot inside bell wall");
+assert(retainer_flange_r >= stop_slot_r_out + 1.5, "retainer_flange_r must overlap outer edge of stop slot");
 assert(vent_r_in > retainer_flange_r, "Retainer backing flange must clear inner edge of vent slots");
 assert(vent_slot_deg <= (360 / vent_count) / 2 - 4, "vent_slot_deg too wide for reliable closed overlap");
 assert(eff_handle_bottom_z > seat_z + 28.0, "interior_height too short for side handles above reveal grooves");
 assert(hirth_teeth_count % vent_count == 0, "hirth_teeth_count must be a multiple of vent_count (6) for hex symmetry");
 assert(hirth_inner_margin >= 1.0 && hirth_outer_margin >= 0.8, "Hirth margins too thin for solid walls");
 assert(hirth_r_out - hirth_r_in >= 3.0, "knob_base_d too small for Hirth coupling ring around hex bore");
+assert(knob_head_seat_local + (is_m6 ? 6.0 : 5.0) <= knob_height + 0.5, "screw_length too long for knob_height");
 
 // ============================================================================
 // Main Dispatcher
@@ -199,10 +202,13 @@ if (part == "assembly") {
     // Print orientation: RIGHT-SIDE-UP (flat base on build plate -> 0 supports!)
     bell_knob();
 } else if (part == "hardware_plate") {
-    // All 3 small vent/knob parts laid out on one print plate
+    // All 3 small vent/knob parts laid out parametrically on one print plate
+    plate_gap = 8.0;
+    ret_x = (dial_diameter / 2 + 3.5) + retainer_flange_r + plate_gap;
+    knob_y = retainer_flange_r + (knob_cap_d / 2) + 12.5;
     translate([0, 0, 0]) vent_dial();
-    translate([78, 0, 0]) vent_retainer();
-    translate([78, 58, 0]) bell_knob();
+    translate([ret_x, 0, 0]) vent_retainer();
+    translate([ret_x, knob_y, 0]) bell_knob();
 }
 
 // ============================================================================
@@ -235,9 +241,11 @@ module assembly_view(explode = 0) {
     }
 
     if (show_ghost_bread) {
+        ghost_d = min(230, spigot_r_in * 2 - 9.0);
+        ghost_h = min(175, interior_height - retainer_flange_t - 8.0);
         %color("#C48A47", 0.35)
             translate([0, 0, rib_top_z])
-                ghost_boule(d = 230, h = 175);
+                ghost_boule(d = ghost_d, h = ghost_h);
     }
 }
 
@@ -291,6 +299,15 @@ module ghost_boule(d = 230, h = 175) {
 // PART 1: Base Tray (Printed right-side-up, 0 supports)
 // ============================================================================
 module base_tray() {
+    moat_cove = 3.5;
+    island_top_r = 9.0;
+    island_bot_r = island_top_r + rib_height; // Exact 45 deg wall for any rib_height
+    rib_crest_half_w = 0.7;
+    rib_base_half_w = rib_crest_half_w + rib_height - 0.2; // ~45 deg easy-wipe lower flare (4.0 mm at h=3.5)
+    rib_pitch = 19.0;
+    r_rib_first = 24.0;
+    r_rib_max = spigot_r_in - 16.0; // ~103.5 mm at 252 mm OD -> rings at 24, 43, 62, 81, 100 mm
+
     union() {
         rotate_extrude(convexity = 6) {
             polygon([
@@ -303,30 +320,31 @@ module base_tray() {
                 [spigot_r_out, spigot_top_z - 1.5], // Centering spigot outer wall
                 [spigot_r_out - 1.5, spigot_top_z], // 45 deg self-centering lead-in chamfer
                 [spigot_r_in, spigot_top_z],        // Spigot crest
-                [spigot_r_in - 1.8, base_floor_t + 3.5], // Tapered upper inner wall
-                [spigot_r_in - 5.3, base_floor_t],  // Smooth 45 deg easy-wipe crumb moat cove
+                [spigot_r_in - 1.8, base_floor_t + moat_cove],     // Tapered upper inner wall
+                [spigot_r_in - 1.8 - moat_cove, base_floor_t],     // Smooth 45 deg easy-wipe crumb moat cove
                 [0, base_floor_t]                   // Crumb trough floor
             ]);
         }
 
         // Raised central airflow island (45 deg slanted walls for effortless wipe-down)
         translate([0, 0, base_floor_t - 0.01])
-            cylinder(r1 = 12.5, r2 = 9.0, h = rib_height + 0.01);
+            cylinder(r1 = island_bot_r, r2 = island_top_r, h = rib_height + 0.01);
 
         // High-airflow concentric anti-soggy-crust ribs with 45 deg easy-clean slanted walls
         // Broken by 8 full-length + 8 outer radial 45 deg V-flared channels (16 exits to moat!)
-        r_rib_max = spigot_r_in - 16.0; // ~103.5 mm at 252 mm OD -> rings at 24, 43, 62, 81, 100 mm
+        r_ch_inner = island_bot_r + 2.5;
+        r_ch_outer = r_rib_first + rib_pitch + rib_base_half_w + 5.0; // Midpoint trough between rings 2 & 3
         difference() {
             union() {
-                for (r_rib = [24 : 19 : r_rib_max]) {
+                for (r_rib = [r_rib_first : rib_pitch : r_rib_max]) {
                     rotate_extrude(convexity = 4) {
                         polygon([
-                            [r_rib - 4.0, base_floor_t - 0.01], // 45 deg easy-wipe lower flare
-                            [r_rib + 4.0, base_floor_t - 0.01],
-                            [r_rib + 1.4, rib_top_z - 0.7],
-                            [r_rib + 0.7, rib_top_z],           // Smooth 1.4 mm rounded crest
-                            [r_rib - 0.7, rib_top_z],
-                            [r_rib - 1.4, rib_top_z - 0.7]
+                            [r_rib - rib_base_half_w, base_floor_t - 0.01],
+                            [r_rib + rib_base_half_w, base_floor_t - 0.01],
+                            [r_rib + rib_crest_half_w + 0.7, rib_top_z - 0.7],
+                            [r_rib + rib_crest_half_w, rib_top_z], // Smooth 1.4 mm rounded crest
+                            [r_rib - rib_crest_half_w, rib_top_z],
+                            [r_rib - rib_crest_half_w - 0.7, rib_top_z - 0.7]
                         ]);
                     }
                 }
@@ -334,12 +352,12 @@ module base_tray() {
             // 8 primary radial 45 deg V-flared airflow channels (center to perimeter moat)
             for (k = [0:7]) {
                 rotate([0, 0, k * 45])
-                    slanted_radial_channel(r_start = 15.0, r_end = r_rib_max + 8.0, w_bot = 4.0, h = rib_height);
+                    slanted_radial_channel(r_start = r_ch_inner, r_end = r_rib_max + 8.0, w_bot = 4.0, h = rib_height);
             }
             // 8 secondary outer radial 45 deg V-flared channels (staggered 22.5 deg -> 16 moat exits!)
             for (k = [0:7]) {
                 rotate([0, 0, k * 45 + 22.5])
-                    slanted_radial_channel(r_start = 52.0, r_end = r_rib_max + 8.0, w_bot = 4.0, h = rib_height);
+                    slanted_radial_channel(r_start = r_ch_outer, r_end = r_rib_max + 8.0, w_bot = 4.0, h = rib_height);
             }
         }
     }
@@ -479,11 +497,14 @@ module side_grip_handle() {
     z_bar_top = z_pocket + 9.0;          // 114 mm (solid 9 mm thick handle bar)
     z_shoulder_top = z_bar_top + handle_protrusion; // 134 mm (exact 45 deg slope!)
 
+    // Dynamic sweep angle guarantees the revolved arc always wraps wider than the rounded plan envelope
+    handle_sweep_deg = ceil(2 * atan(((handle_outer_width / 2) + 16) / R_out)) + 6;
+
     // Span slightly wider than final trimmed shape; intersect with rounded plan-view envelope
     intersection() {
-        // Revolved concentric arc following bell curvature (32 deg sweep centered on +X)
-        rotate([0, 0, -16])
-            rotate_extrude(angle = 32, convexity = 6) {
+        // Revolved concentric arc following bell curvature centered on +X
+        rotate([0, 0, -handle_sweep_deg / 2])
+            rotate_extrude(angle = handle_sweep_deg, convexity = 6) {
                 polygon([
                     [r_inner_anchor, z_pocket],
                     [r_tip - 8.5, z_pocket],          // Flat underside finger pocket
