@@ -195,7 +195,7 @@ module base_tray_full() {
                     }
                 }
             }
-            // 45-deg V-channels for drainage into moat (kept clear of X=0 seam)
+            // 45-deg V-channels for drainage into moat (including X=0 so no ribs hover over dovetails)
             for (cx = [-90, -45, 45, 90]) {
                 translate([cx, 0, base_floor_t - 0.1])
                     hull() {
@@ -204,6 +204,13 @@ module base_tray_full() {
                             cube([11.0, spigot_w_in, 0.1], center = true);
                     }
             }
+            // Clear X=0 seam zone so zero ribs cross or hover over the floor dovetail cutouts
+            translate([0, 0, base_floor_t - 0.1])
+                hull() {
+                    cube([20.0, spigot_w_in, 0.1], center = true);
+                    translate([0, 0, rib_height + 0.5])
+                        cube([27.0, spigot_w_in, 0.1], center = true);
+                }
             for (cy = [0]) {
                 translate([0, cy, base_floor_t - 0.1])
                     hull() {
@@ -217,10 +224,10 @@ module base_tray_full() {
 }
 
 module base_dovetail_mask(clear = 0) {
-    // 2 bottom floor dovetails (front & back of center)
+    // 2 bottom floor dovetails (front & back of center, flush with base_floor_t)
     for (sy = [-1, 1]) {
         translate([0, sy * 45, -0.5])
-            linear_extrude(base_floor_t + 1.0)
+            linear_extrude(base_floor_t + 0.5)
                 dovetail_2d(18, 8, clear);
     }
     // 6 mm stepped lap on outer rim wall (centered in Y on the rim)
