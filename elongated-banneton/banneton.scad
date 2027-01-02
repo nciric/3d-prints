@@ -1,6 +1,6 @@
-// Parametric 2-Piece Elongated Banneton (Proofing Basket)
+// Parametric 2-Piece Elongated Banneton + Domed Fridge Lid (100% Support-Free)
 // Sized for ~1.45 kg dough (750 g flour, 540 g water, 150 g starter) -> ~3.55 L
-// Designed for a 31 x 24 cm cloche, one-handed flip, easy cleaning, rounded edges, and Bambu Lab X1C
+// Designed for a 31 x 24 cm cloche, one-handed flip, easy cleaning, and Bambu Lab X1C
 
 /* [Main Dimensions (mm)] */
 inner_length = 280;      // Top inner length (fits 310 mm cloche with 15 mm/end clearance)
@@ -12,13 +12,13 @@ outer_fillet = 8;        // Rounded exterior bottom edge
 wall_thick   = 5.0;      // Solid wall thickness (no holes, easy wipe-down)
 floor_thick  = 6.0;      // Bottom thickness
 
-/* [One-Handed Balanced Side-Grip Flanges] */
+/* [One-Handed Balanced Side-Grip Flanges (45-deg Support-Free)] */
 grip_length  = 120;      // Length of side grip centered on center-of-mass (X=0)
 grip_ext     = 22;       // Outward overhang for comfortable 4-finger grip
-grip_thick   = 9.0;      // Thickness of grip flange (rounded profile)
-grip_lip     = 6.0;      // Rounded raised thumb-stop lip
+grip_thick   = 8.0;      // Top thickness of grip flange
+grip_lip     = 6.0;      // Gentle raised thumb-stop lip
 
-/* [2-Piece Domed Fridge Lid] */
+/* [2-Piece Domed Fridge Lid (Prints Upside-Down, 100% Support-Free)] */
 lid_height   = 34;       // Dome headspace above rim (room for dough rise in fridge)
 lid_wall     = 3.5;      // Lid shell thickness
 lid_lip_h    = 6.0;      // Inner alignment lip depth (drops inside rim, clears side grips)
@@ -43,7 +43,6 @@ module stadium_2d(len, wid) {
     }
 }
 
-// Smooth cavity / outer body with rounded bottom transition
 module rounded_bottom_stadium(len_bot, wid_bot, len_top, wid_top, h, r_fillet) {
     steps = 8;
     hull() {
@@ -60,7 +59,6 @@ module rounded_bottom_stadium(len_bot, wid_bot, len_top, wid_top, h, r_fillet) {
     }
 }
 
-// Smooth rounded capsule-bar along X
 module rounded_bar_x(len, d) {
     dx = max(0.01, len / 2 - d / 2);
     hull() {
@@ -69,29 +67,27 @@ module rounded_bar_x(len, d) {
     }
 }
 
-// Ergonomic rounded side-grip flange centered at X=0 on +Y and -Y sides
+// 100% support-free 45-degree sloped side-grip flange (anchored deep inside wall, zero cantilevers)
 module side_grips() {
     top_z = floor_thick + inner_depth;
     for (sy = [-1, 1]) {
         y_wall = sy * (inner_width / 2 + wall_thick - 2);
-        translate([0, y_wall, top_z - grip_thick / 2 - 1]) {
-            // Smoothly rounded grip plate
-            hull() {
+        y_anchor = sy * (inner_width / 2 - 2); // Deep inside tapered wall at z=72
+        // 45-deg sloped underside from inside wall up to outer grip tip
+        hull() {
+            translate([0, y_anchor, top_z - grip_ext - 12])
+                rotate([0, 90, 0]) cylinder(d = 6, h = grip_length - 12, center = true);
+            translate([0, y_wall, top_z - grip_thick / 2 - 1])
                 rounded_bar_x(grip_length, grip_thick);
-                translate([0, sy * grip_ext, 0])
-                    rounded_bar_x(grip_length - 16, grip_thick);
-            }
-            // Rounded thumb-stop lip on outer edge
-            translate([0, sy * (grip_ext - 1.5), grip_thick / 2 + grip_lip / 2 - 2])
+            translate([0, y_wall + sy * grip_ext, top_z - grip_thick / 2 - 1])
+                rounded_bar_x(grip_length - 16, grip_thick);
+        }
+        // Rounded thumb-stop lip on top outer edge (embedded 2 mm into grip flange)
+        hull() {
+            translate([0, y_wall + sy * (grip_ext - 1.5), top_z - grip_thick / 2 - 1])
                 rounded_bar_x(grip_length - 20, 5.5);
-            // Smooth rounded underside gussets
-            for (gx = [-grip_length/3, grip_length/3]) {
-                hull() {
-                    translate([gx, 0, -10]) sphere(d = 5);
-                    translate([gx, sy * (grip_ext * 0.65), -1]) sphere(d = 5);
-                    translate([gx, 0, 0]) sphere(d = 5);
-                }
-            }
+            translate([0, y_wall + sy * (grip_ext - 1.5), top_z - 2.5 + grip_lip / 2])
+                rounded_bar_x(grip_length - 20, 5.5);
         }
     }
 }
@@ -109,26 +105,30 @@ module banneton_full() {
                 inner_length + 2 * wall_thick, inner_width + 2 * wall_thick,
                 total_h - 3, outer_fillet
             );
-            // Smoothly rounded top rim collar (4-step rounded lip ending flush at total_h)
-            for (i = [0 : 4]) {
-                ang = 180 * (i / 4);
-                ext = 3.0 * sin(ang);
-                translate([0, 0, total_h - 6 + 1.2 * i])
-                    linear_extrude(1.2)
-                        stadium_2d(inner_length + 2 * wall_thick + ext, inner_width + 2 * wall_thick + ext);
+            // Smooth 45-deg flared top rim collar (support-free)
+            hull() {
+                translate([0, 0, total_h - 7])
+                    linear_extrude(0.1)
+                        stadium_2d(inner_length + 2 * wall_thick, inner_width + 2 * wall_thick);
+                translate([0, 0, total_h - 2.5])
+                    linear_extrude(1.0)
+                        stadium_2d(inner_length + 2 * wall_thick + 3, inner_width + 2 * wall_thick + 3);
+                translate([0, 0, total_h - 0.5])
+                    linear_extrude(0.5)
+                        stadium_2d(inner_length + 2 * wall_thick + 1, inner_width + 2 * wall_thick + 1);
             }
-            // Rounded center seam reinforcement bosses
+            // Streamlined center seam reinforcement bosses
             for (sy = [-1, 1]) {
-                y_bot = sy * (bot_wid / 2 + wall_thick - 1.5);
+                y_bot = sy * (bot_wid / 2 + wall_thick - 3.5);
                 y_top = sy * (inner_width / 2 + wall_thick - 1.5);
                 hull() {
-                    translate([0, y_bot, outer_fillet])
-                        cylinder(d = 10, h = 1);
-                    translate([0, y_top, total_h - 4])
+                    translate([0, y_bot, 0])
                         cylinder(d = 12, h = 1);
+                    translate([0, y_top, total_h - 4])
+                        cylinder(d = 14, h = 1);
                 }
             }
-            // One-handed balanced side grips
+            // One-handed balanced side grips (45-deg support-free)
             side_grips();
         }
 
@@ -152,20 +152,21 @@ module split_dovetails(clear = 0) {
     bot_wid = inner_width - 2 * taper_xy;
     total_h = floor_thick + inner_depth;
 
-    // Bottom center dovetail
+    // Bottom center dovetail (mechanical lock at the floor)
     translate([0, 0, -0.5])
-        linear_extrude(floor_thick + 1.5)
+        linear_extrude(floor_thick + 0.5)
             dovetail_2d(dovetail_w, dovetail_d, clear);
 
-    // Front & back wall dovetails following the wall taper
+    // Simple 6 mm stepped lap overlap on both side walls (zero see-through, huge glue surface)
+    lap_x = 6.0 + clear;
     for (sy = [-1, 1]) {
-        y_bot = sy * (bot_wid / 2 + wall_thick - 1.5);
-        y_top = sy * (inner_width / 2 + wall_thick - 1.5);
+        y_bot = sy * (bot_wid / 2 + wall_thick * 1.5);
+        y_top = sy * (inner_width / 2 + wall_thick * 1.5);
         hull() {
-            translate([0, y_bot, outer_fillet])
-                linear_extrude(0.1) dovetail_2d(7, dovetail_d, clear);
-            translate([0, y_top, total_h - 4])
-                linear_extrude(0.1) dovetail_2d(7, dovetail_d, clear);
+            translate([lap_x / 2 - 0.1, y_bot, floor_thick])
+                cube([lap_x + 0.2, wall_thick * 2.0, 1], center = true);
+            translate([lap_x / 2 - 0.1, y_top, total_h])
+                cube([lap_x + 0.2, wall_thick * 2.0, 1], center = true);
         }
     }
 }
@@ -193,21 +194,16 @@ module half_b() {
     }
 }
 
-// --- 2-Piece Domed Fridge Lid ---
+// --- 2-Piece Domed Fridge Lid (100% Support-Free, Prints Upside-Down) ---
 
 module lid_dome_shape(len_base, wid_base, h) {
-    // Smooth 45-deg-friendly rounded dome (prints support-free rim-down on X1C)
-    steps = 6;
+    // 45-deg chamfered/curved dome rising from rim (z=0) to flat top (z=h)
     hull() {
-        for (i = [0 : steps]) {
-            t = i / steps;
-            // Ease-out curve: steep enough (>=45 deg) near top to bridge cleanly
-            z_off = h * sin(t * 90);
-            shrink = 36 * (1 - cos(t * 90));
-            translate([0, 0, z_off])
-                linear_extrude(0.01)
-                    stadium_2d(max(20, len_base - 2 * shrink), max(20, wid_base - 2 * shrink));
-        }
+        linear_extrude(0.01) stadium_2d(len_base, wid_base);
+        translate([0, 0, h * 0.55])
+            linear_extrude(0.01) stadium_2d(len_base - 2 * (h * 0.45), wid_base - 2 * (h * 0.45));
+        translate([0, 0, h])
+            linear_extrude(0.01) stadium_2d(len_base - 2 * (h * 0.95), wid_base - 2 * (h * 0.95));
     }
 }
 
@@ -223,13 +219,10 @@ module lid_full() {
         union() {
             // Domed cover sitting flush on top of the basket rim
             lid_dome_shape(outer_l, outer_w, lid_height);
-            // Inner alignment lip dropping 6 mm inside the rim (overlaps +1 mm into dome)
+            // Inner alignment lip dropping 6 mm inside the rim
             translate([0, 0, -lid_lip_h])
                 linear_extrude(lid_lip_h + 1.0)
                     stadium_2d(lip_l, lip_w);
-            // Low-profile rounded lift handle on top (overlaps into dome)
-            translate([0, 0, lid_height - 1])
-                rounded_bar_x(84, 10);
         }
         // Hollow underside: continuous profile from bottom of lip up into dome
         translate([0, 0, -lid_lip_h - 1])
@@ -240,18 +233,30 @@ module lid_full() {
     }
 }
 
-module lid_dovetail_mask(clear = 0) {
-    // Center dovetail across the top dome + grab bar at X=0
-    translate([0, 0, -lid_lip_h - 1])
-        linear_extrude(lid_height + lid_lip_h + 10)
-            dovetail_2d(14, 7, clear);
-    // Front & back rim alignment dovetails on the inner lip + dome wall
-    y_rim = inner_width / 2 - lid_clear - lid_wall / 2;
-    for (sy = [-1, 1]) {
-        translate([0, sy * y_rim, -lid_lip_h - 1])
-            linear_extrude(lid_lip_h + 10)
-                dovetail_2d(3.2, 5.5, clear);
+module lid_lap_mask(clear = 0) {
+    // 45-deg support-free stepped lap overlap along the X=0 seam (for easy gluing & Z-alignment)
+    // Tongue sits on the outer/top half of the shell (closer to Z=0 when printed upside-down)
+    outer_l = inner_length + 2 * wall_thick + 2;
+    outer_w = inner_width  + 2 * wall_thick + 2;
+    lap_d = 4.5 + clear;
+    // Cut/add outer half-thickness shell on X = 0..lap_d
+    difference() {
+        translate([-0.2, -outer_w/2 - 2, -lid_lip_h - 1])
+            cube([lap_d + 0.2, outer_w + 4, lid_height + lid_lip_h + 2]);
+        // Keep inner half of shell (45-deg chamfered transition at top so lid_half_b has zero overhang)
+        translate([-0.3, 0, -lid_lip_h - 1])
+            linear_extrude(lid_lip_h + 1)
+                stadium_2d(inner_length - 2 * lid_clear - lid_wall, inner_width - 2 * lid_clear - lid_wall);
+        lid_dome_shape(outer_l - lid_wall, outer_w - lid_wall, lid_height - lid_wall * 0.5);
     }
+}
+
+module lid_dovetail_mask(clear = 0) {
+    // Center dovetail across the top dome at X=0 + stepped lap overlap along the seam
+    translate([0, 0, -lid_lip_h - 1])
+        linear_extrude(lid_height + lid_lip_h + 5)
+            dovetail_2d(14, 7, clear);
+    lid_lap_mask(clear);
 }
 
 module lid_half_a() {
@@ -287,7 +292,6 @@ if (part_mode == "assembly") {
 } else if (part_mode == "assembly_with_lid") {
     color("#E6D5B8") half_a();
     color("#D4BE98") half_b();
-    // Lid shown slightly lifted (+28 mm) to show alignment lip & grip clearance
     translate([0, 0, floor_thick + inner_depth + 28]) {
         color("#C8D4E0") lid_half_a();
         color("#B0C0D0") translate([6, 0, 0]) lid_half_b();
@@ -297,7 +301,8 @@ if (part_mode == "assembly") {
 } else if (part_mode == "half_b") {
     translate([-75, 0, 0]) half_b();
 } else if (part_mode == "lid_half_a") {
-    translate([75, 0, lid_lip_h]) lid_half_a();
+    // Flip upside-down so flat dome top sits on build plate (100% support-free!)
+    translate([75, 0, lid_height]) rotate([180, 0, 0]) lid_half_a();
 } else if (part_mode == "lid_half_b") {
-    translate([-75, 0, lid_lip_h]) lid_half_b();
+    translate([-75, 0, lid_height]) rotate([180, 0, 0]) lid_half_b();
 }
