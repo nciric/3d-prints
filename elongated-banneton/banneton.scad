@@ -117,17 +117,6 @@ module banneton_full() {
                     linear_extrude(0.5)
                         stadium_2d(inner_length + 2 * wall_thick + 1, inner_width + 2 * wall_thick + 1);
             }
-            // Streamlined center seam reinforcement bosses
-            for (sy = [-1, 1]) {
-                y_bot = sy * (bot_wid / 2 + wall_thick - 3.5);
-                y_top = sy * (inner_width / 2 + wall_thick - 1.5);
-                hull() {
-                    translate([0, y_bot, 0])
-                        cylinder(d = 12, h = 1);
-                    translate([0, y_top, total_h - 4])
-                        cylinder(d = 14, h = 1);
-                }
-            }
             // One-handed balanced side grips (45-deg support-free)
             side_grips();
         }
@@ -157,16 +146,16 @@ module split_dovetails(clear = 0) {
         linear_extrude(floor_thick + 0.5)
             dovetail_2d(dovetail_w, dovetail_d, clear);
 
-    // Simple 6 mm stepped lap overlap on both side walls (zero see-through, huge glue surface)
+    // Simple 6 mm stepped lap overlap on both side walls (zero see-through, flush outer wall)
     lap_x = 6.0 + clear;
     for (sy = [-1, 1]) {
-        y_bot = sy * (bot_wid / 2 + wall_thick * 1.5);
-        y_top = sy * (inner_width / 2 + wall_thick * 1.5);
+        y_bot = sy * (bot_wid / 2 + wall_thick * 0.5 + wall_thick * 0.5);
+        y_top = sy * (inner_width / 2 + wall_thick * 0.5 + wall_thick * 0.5);
         hull() {
             translate([lap_x / 2 - 0.1, y_bot, floor_thick])
-                cube([lap_x + 0.2, wall_thick * 2.0, 1], center = true);
+                cube([lap_x + 0.2, wall_thick * 1.1, 1], center = true);
             translate([lap_x / 2 - 0.1, y_top, total_h])
-                cube([lap_x + 0.2, wall_thick * 2.0, 1], center = true);
+                cube([lap_x + 0.2, wall_thick * 1.1, 1], center = true);
         }
     }
 }
@@ -233,30 +222,30 @@ module lid_full() {
     }
 }
 
-module lid_lap_mask(clear = 0) {
-    // 45-deg support-free stepped lap overlap along the X=0 seam (for easy gluing & Z-alignment)
-    // Tongue sits on the outer/top half of the shell (closer to Z=0 when printed upside-down)
+module lid_v_tongue(clear = 0) {
+    // 45-deg V-tongue along the X=0 seam (prints <=45 deg, zero stringing, pushes straight together along X)
+    // Protrudes +3.0 mm in +X centered on the shell mid-line
     outer_l = inner_length + 2 * wall_thick + 2;
     outer_w = inner_width  + 2 * wall_thick + 2;
-    lap_d = 4.5 + clear;
-    // Cut/add outer half-thickness shell on X = 0..lap_d
-    difference() {
-        translate([-0.2, -outer_w/2 - 2, -lid_lip_h - 1])
-            cube([lap_d + 0.2, outer_w + 4, lid_height + lid_lip_h + 2]);
-        // Keep inner half of shell (45-deg chamfered transition at top so lid_half_b has zero overhang)
-        translate([-0.3, 0, -lid_lip_h - 1])
-            linear_extrude(lid_lip_h + 1)
-                stadium_2d(inner_length - 2 * lid_clear - lid_wall, inner_width - 2 * lid_clear - lid_wall);
-        lid_dome_shape(outer_l - lid_wall, outer_w - lid_wall, lid_height - lid_wall * 0.5);
+    v_depth = 3.0 + clear;
+    v_half_h = 2.0 + clear;
+    intersection() {
+        lid_full();
+        // Horizontal 45-deg wedge along Y at mid-wall of the rim & dome
+        union() {
+            // Wedge along the flat top of the dome
+            translate([0, 0, lid_height - lid_wall / 2])
+                rotate([90, 0, 0])
+                    linear_extrude(outer_w + 4, center = true)
+                        polygon([[-0.2, -v_half_h], [v_depth, 0], [-0.2, v_half_h]]);
+            // Wedges along the front & back vertical alignment lip
+            for (sy = [-1, 1]) {
+                translate([0, sy * (inner_width / 2 - lid_clear - lid_wall / 2), -lid_lip_h / 2])
+                    linear_extrude(lid_lip_h + 4, center = true)
+                        polygon([[-0.2, -v_half_h], [v_depth, 0], [-0.2, v_half_h]]);
+            }
+        }
     }
-}
-
-module lid_dovetail_mask(clear = 0) {
-    // Center dovetail across the top dome at X=0 + stepped lap overlap along the seam
-    translate([0, 0, -lid_lip_h - 1])
-        linear_extrude(lid_height + lid_lip_h + 5)
-            dovetail_2d(14, 7, clear);
-    lid_lap_mask(clear);
 }
 
 module lid_half_a() {
@@ -265,10 +254,7 @@ module lid_half_a() {
             lid_full();
             translate([-500, -250, -30]) cube([500, 500, 200]);
         }
-        intersection() {
-            lid_full();
-            lid_dovetail_mask(clear = 0);
-        }
+        lid_v_tongue(clear = 0);
     }
 }
 
@@ -278,7 +264,20 @@ module lid_half_b() {
             lid_full();
             translate([0, -250, -30]) cube([500, 500, 200]);
         }
-        lid_dovetail_mask(clear = joint_clear);
+        // 0.40 mm clearance V-groove (zero force, leaves room for glue)
+        translate([-0.1, 0, 0])
+            scale([1, 1, 1])
+                union() {
+                    translate([0, 0, lid_height - lid_wall / 2])
+                        rotate([90, 0, 0])
+                            linear_extrude(inner_width + 20, center = true)
+                                polygon([[-0.2, -2.4], [3.4, 0], [-0.2, 2.4]]);
+                    for (sy = [-1, 1]) {
+                        translate([0, sy * (inner_width / 2 - lid_clear - lid_wall / 2), -lid_lip_h / 2])
+                            linear_extrude(lid_lip_h + 4, center = true)
+                                polygon([[-0.2, -2.4], [3.4, 0], [-0.2, 2.4]]);
+                    }
+                }
     }
 }
 

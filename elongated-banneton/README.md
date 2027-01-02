@@ -8,7 +8,7 @@ Parametric 2-piece interlocking proofing basket and domed fridge lid sized for *
 - **One-handed balanced side-grip flanges:** 45°-sloped support-free grips centered on the basket's center of mass so you can tilt-flip with one hand while supporting the dough with the other.
 - **Cloche fit (310 × 240 mm):** 15 mm clearance per end, 35 mm clearance per side.
 - **Basket joint:** 18 × 8 mm floor dovetail + 6 mm stepped lap overlap on both side walls (`0.25 mm` clearance).
-- **2-piece domed fridge lid (optional):** 34 mm domed headspace with a 6 mm inner alignment lip (clears the side grips), 14 × 7 mm center dovetail, and 4.5 mm stepped lap overlap along the seam. Prints upside-down support-free.
+- **2-piece domed fridge lid (optional):** 34 mm domed headspace with a 6 mm inner alignment lip (clears the side grips) and a 45° V-tongue & V-groove seam (`0.40 mm` clearance) that pushes straight together horizontally. Prints upside-down support-free.
 
 ## Printing & Assembly (Bambu Lab X1C)
 - **Material:** PLA (for proofing / cold-retarding only — never put in the oven or dishwasher).
