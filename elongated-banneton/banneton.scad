@@ -216,25 +216,27 @@ module lid_full() {
     outer_w = inner_width  + 2 * wall_thick + 2;
     lip_l   = inner_length - 2 * lid_clear;
     lip_w   = inner_width  - 2 * lid_clear;
+    cav_l   = lip_l - 2 * lid_wall;
+    cav_w   = lip_w - 2 * lid_wall;
 
     difference() {
         union() {
             // Domed cover sitting flush on top of the basket rim
             lid_dome_shape(outer_l, outer_w, lid_height);
-            // Inner alignment lip dropping 6 mm inside the rim (clears side grips completely)
+            // Inner alignment lip dropping 6 mm inside the rim (overlaps +1 mm into dome)
             translate([0, 0, -lid_lip_h])
-                linear_extrude(lid_lip_h + 0.5)
+                linear_extrude(lid_lip_h + 1.0)
                     stadium_2d(lip_l, lip_w);
-            // Low-profile rounded lift handle on top
-            translate([0, 0, lid_height + 2])
+            // Low-profile rounded lift handle on top (overlaps into dome)
+            translate([0, 0, lid_height - 1])
                 rounded_bar_x(84, 10);
         }
-        // Hollow underside (smooth, easy to wipe clean)
+        // Hollow underside: continuous profile from bottom of lip up into dome
         translate([0, 0, -lid_lip_h - 1])
-            linear_extrude(lid_lip_h + 1)
-                stadium_2d(lip_l - 2 * lid_wall, lip_w - 2 * lid_wall);
-        translate([0, 0, -0.5])
-            lid_dome_shape(outer_l - 2 * lid_wall, outer_w - 2 * lid_wall, lid_height - lid_wall);
+            linear_extrude(lid_lip_h + 1.5)
+                stadium_2d(cav_l, cav_w);
+        translate([0, 0, 0])
+            lid_dome_shape(cav_l, cav_w, lid_height - lid_wall);
     }
 }
 
@@ -243,11 +245,11 @@ module lid_dovetail_mask(clear = 0) {
     translate([0, 0, -lid_lip_h - 1])
         linear_extrude(lid_height + lid_lip_h + 10)
             dovetail_2d(14, 7, clear);
-    // Front & back rim alignment dovetails on the inner lip + lower dome
+    // Front & back rim alignment dovetails on the inner lip + dome wall
     y_rim = inner_width / 2 - lid_clear - lid_wall / 2;
     for (sy = [-1, 1]) {
         translate([0, sy * y_rim, -lid_lip_h - 1])
-            linear_extrude(lid_lip_h + 12)
+            linear_extrude(lid_lip_h + 10)
                 dovetail_2d(3.2, 5.5, clear);
     }
 }
